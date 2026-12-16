@@ -127,6 +127,7 @@ export default async function handler(req, res) {
     return send(res, 302, `<a href="${esc(dest)}">Lanjutkan</a>`, { ...SEC, Location: dest, 'Cache-Control': 'private, no-store, max-age=0', 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' });
   } catch (e) {
     console.error(e);
+    if (e?.code === 'STORE_MISSING') return html(res, 503, messagePage({ title: 'Situs belum selesai disiapkan', text: 'Penyimpanan data situs ini belum tersambung, jadi tautan belum bisa dibuka. Coba lagi nanti.' }));
     return html(res, 500, messagePage({ title: 'Terjadi gangguan', text: 'Maaf, server sedang mengalami gangguan. Coba muat ulang halaman dalam beberapa saat.' }));
   }
 }

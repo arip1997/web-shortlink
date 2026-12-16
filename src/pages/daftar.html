@@ -3,7 +3,7 @@
 <form id="register" novalidate><div class="err"></div>
 <div class="field"><label for="r-n">Nama</label><input id="r-n" name="name" type="text" autocomplete="name" maxlength="60" required></div>
 <div class="field"><label for="r-e">Email</label><input id="r-e" name="email" type="email" autocomplete="email" required></div>
-<div class="field"><label for="r-p">Kata sandi</label><input id="r-p" name="password" type="password" autocomplete="new-password" minlength="8" required><span class="hint">Minimal 8 karakter.</span><button type="button" class="btn ghost sm" data-pwtoggle style="align-self:flex-end">Tampilkan</button></div>
+<div class="field"><label for="r-p">Kata sandi</label><div class="pw-row"><input id="r-p" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="btn ghost sm" data-pwtoggle aria-label="Tampilkan kata sandi">Tampilkan</button></div><span class="hint">Minimal 8 karakter.</span></div>
 <div class="field"><label for="r-p2">Ulangi kata sandi</label><input id="r-p2" name="password2" type="password" autocomplete="new-password" required></div>
 <details style="margin-bottom:14px"><summary class="small mut" style="cursor:pointer">Punya kode admin?</summary><div class="field" style="margin-top:8px"><label for="r-a">Kode admin (opsional)</label><input id="r-a" name="adminCode" type="text" autocomplete="off"><span class="hint">Hanya untuk pengelola Ringkas.</span></div></details>
 <button class="btn pri block lg" type="submit">Daftar</button>

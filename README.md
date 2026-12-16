@@ -24,6 +24,12 @@ dan panel admin. Tampilan responsif untuk HP, tablet dan desktop, dengan mode ge
 Cara lain tanpa GitHub: dari folder ini jalankan `npx vercel` lalu `npx vercel --prod`,
 kemudian lakukan langkah 3 sampai 5.
 
+## Memeriksa apakah pemasangan sudah benar
+
+Buka `https://NAMA-SITUS-ANDA.vercel.app/api/health`. Hasil yang benar berisi `"ok":true` dan `"store":"blob"`.
+Bila tertulis `"store":"missing"`, Blob store belum dihubungkan ke proyek (ulangi langkah 3, lalu Redeploy).
+`"sessionSecret":false` berarti `SESSION_SECRET` belum diisi.
+
 ## Menjalankan di komputer sendiri
 
 ```

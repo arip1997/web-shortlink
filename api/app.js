@@ -3,7 +3,7 @@ import { currentUser, register, login, issueSession, clearSession, publicUser, c
 import { createLink, editLink, deleteLink, getLink, ownerIndex, forOwner, summary, savePage, deletePage, listPages, getPage, fileReport, listReports, setReport, deleteAccountData, applyUtm } from '../lib/links.js';
 import { checkDestination, probeDestination, resetBlocklistCache } from '../lib/safety.js';
 import { getStats, compact } from '../lib/analytics.js';
-import { readJSON, putJSON, update, listAll, storeKind } from '../lib/store.js';
+import { readJSON, putJSON, update, listAll, storeKind, STORE_MISSING_MSG } from '../lib/store.js';
 import { json, readBody, bad, HttpError, originOf, clientIp, rateLimit, checkSlug, slugKey, verifyPassword, dayKey, clamp } from '../lib/util.js';
 
 const selfHosts = (req) => [String(req.headers['x-forwarded-host'] || req.headers.host || '').split(':')[0], process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL, ...(process.env.EXTRA_HOSTS || '').split(',')].filter(Boolean);
@@ -45,7 +45,7 @@ async function route(req, res, path, user) {
   const q = new URL(req.url, 'http://x').searchParams;
 
   // ---------- Umum ----------
-  if (path === 'health') return { ok: true, store: storeKind, time: Date.now() };
+  if (path === 'health') return { ok: storeKind !== 'missing', store: storeKind, sessionSecret: !!process.env.SESSION_SECRET, adminCode: !!process.env.ADMIN_SETUP_CODE, ...(storeKind === 'missing' ? { hint: STORE_MISSING_MSG } : {}), time: Date.now() };
   if (path === 'me' || path === 'auth/me') return { user: publicUser(user), origin };
   if (path === 'check-url' && m === 'POST') {
     if (!rateLimit('chk:' + clientIp(req), 60, 60e3)) bad('Terlalu banyak permintaan.', 429);
