@@ -1,0 +1,36 @@
+<!--{"raw":true}-->
+<!doctype html><html lang="id" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dasbor · Ringkas</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0f766e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">
+<script src="/js/theme.js?v={{VER}}"></script><link rel="stylesheet" href="/css/site.css?v={{VER}}"></head>
+<body class="app"><a class="skip" href="#view">Lewati ke isi</a>
+<div class="appshell">
+<aside class="side" id="side" aria-label="Menu dasbor">
+<a class="logo" href="/app#/">{{LOGO}}<span>Ringkas</span></a>
+<a class="btn pri block" href="#/new" style="margin:4px 0 10px">＋ Buat tautan</a>
+<a class="it" href="#/" data-r="home"><span aria-hidden="true">🏠</span>Beranda</a>
+<a class="it" href="#/links" data-r="links"><span aria-hidden="true">🔗</span>Tautan</a>
+<a class="it" href="#/qr" data-r="qr"><span aria-hidden="true">▦</span>QR code</a>
+<a class="it" href="#/pages" data-r="pages"><span aria-hidden="true">👤</span>Halaman bio</a>
+<a class="it" href="#/analytics" data-r="analytics"><span aria-hidden="true">📊</span>Analitik</a>
+<a class="it" href="#/campaigns" data-r="campaigns"><span aria-hidden="true">🎯</span>Kampanye</a>
+<a class="it" href="#/bulk" data-r="bulk"><span aria-hidden="true">📥</span>Buat massal</a>
+<div class="sec">Akun</div>
+<a class="it" href="#/settings" data-r="settings"><span aria-hidden="true">⚙️</span>Pengaturan</a>
+<a class="it" href="#/admin" data-r="admin" id="nav-admin" hidden><span aria-hidden="true">🛡️</span>Admin</a>
+<a class="it" href="/pengembang"><span aria-hidden="true">💻</span>Dokumentasi API</a>
+<a class="it" href="/" ><span aria-hidden="true">🌐</span>Situs utama</a>
+<div class="grow"></div>
+<div class="card flat" style="padding:12px;margin-top:10px"><div class="small" style="font-weight:700" id="me-name">…</div><div class="tiny mut" id="me-email" style="word-break:break-all"></div>
+<div class="row" style="margin-top:10px;gap:6px"><button class="btn sm" data-theme-toggle style="flex:1">◐ Tema</button><button class="btn sm" id="logout" style="flex:1">Keluar</button></div></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
+<header class="topbar"><button class="btn icon mbar" id="menu" aria-label="Buka menu" aria-controls="side" aria-expanded="false">☰</button>
+<form class="search" id="gsearch" role="search"><input type="search" id="gq" placeholder="Cari tautan, judul atau label…" aria-label="Cari tautan"></form>
+<a class="btn pri sm" href="#/new" id="tb-new">＋ <span class="hide-sm">Buat</span></a></header>
+<section class="content" id="view" tabindex="-1" aria-live="polite"><div class="empty"><span class="spin"></span></div></section>
+</div></div>
+<div class="toast" role="status" aria-live="polite"></div>
+<noscript><div class="alert warn" style="margin:20px">Aktifkan JavaScript untuk memakai dasbor.</div></noscript>
+<script type="module" src="/js/app.js?v={{VER}}"></script></body></html>

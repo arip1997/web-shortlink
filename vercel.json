@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/app.js": { "maxDuration": 30, "includeFiles": "lib/**" },
+    "api/go.js": { "maxDuration": 15, "includeFiles": "lib/**" }
+  },
+  "crons": [{ "path": "/api/cron/compact", "schedule": "0 20 * * *" }],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/app?path=:path*" },
+    { "source": "/p/:handle/:i", "destination": "/api/go?page=:handle&b=:i" },
+    { "source": "/p/:handle", "destination": "/api/go?page=:handle" },
+    { "source": "/:slug/qr", "destination": "/api/go?s=:slug&mode=qr" },
+    { "source": "/:slug", "destination": "/api/go?s=:slug" }
+  ],
+  "headers": [
+    {
+      "source": "/((?!api/).*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/(|index|app|fitur|harga|keamanan|laporkan|faq|pengembang|tentang|privasi|ketentuan|masuk|daftar|404|offline)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" }
+      ]
+    },
+    { "source": "/(css|js|vendor)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

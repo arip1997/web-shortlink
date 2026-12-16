@@ -1,0 +1,22 @@
+<!--{"title":"Dokumentasi API · Ringkas","desc":"API REST Ringkas untuk membuat dan mengelola tautan pendek secara otomatis.","active":"/pengembang"}-->
+<div class="wrap narrow prose"><span class="eyebrow">Untuk pengembang</span><h1>API REST Ringkas</h1>
+<p class="mut">Buat kunci API di <a href="/app#/settings">Dasbor → Pengaturan → Kunci API</a>, lalu kirim di header <span class="mono">Authorization: Bearer rk_…</span>. Semua respons berupa JSON. Batas 300 permintaan per menit.</p>
+<h2>Membuat tautan pendek</h2>
+<div class="code">curl -X POST <span data-origin>https://domain-anda</span>/api/v1/shorten \
+  -H "Authorization: Bearer rk_KUNCI_ANDA" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://contoh.sch.id/pengumuman","slug":"pengumuman","title":"Pengumuman","tags":["sekolah"]}'</div>
+<p>Respons:</p><div class="code">{ "slug": "pengumuman", "short_url": "https://domain-anda/pengumuman", "url": "https://contoh.sch.id/pengumuman", "level": "aman", "created_at": "2026-12-16T08:00:00.000Z" }</div>
+<p>Bidang opsional: <span class="mono">slug, title, tags, notes, campaign, utm{source,medium,campaign,term,content}, expiresAt, maxClicks, password, preview, routes{ios,android,desktop,geo:[{c,url}]}</span>.</p>
+<h2>Daftar endpoint</h2>
+<div class="tablewrap"><table class="t"><thead><tr><th>Metode</th><th>Alamat</th><th>Fungsi</th></tr></thead><tbody>
+<tr><td>POST</td><td class="mono">/api/v1/shorten</td><td>Buat tautan</td></tr>
+<tr><td>GET</td><td class="mono">/api/v1/links</td><td>Semua tautan beserta jumlah klik</td></tr>
+<tr><td>GET</td><td class="mono">/api/v1/links/{slug}</td><td>Detail tautan</td></tr>
+<tr><td>PATCH</td><td class="mono">/api/v1/links/{slug}</td><td>Ubah tujuan, judul, label, dan lainnya</td></tr>
+<tr><td>DELETE</td><td class="mono">/api/v1/links/{slug}</td><td>Hapus tautan</td></tr>
+<tr><td>GET</td><td class="mono">/api/v1/links/{slug}/stats?days=30</td><td>Statistik klik</td></tr>
+</tbody></table></div>
+<h2>Gambar QR</h2><p>Tambahkan <span class="mono">/qr</span> di belakang tautan pendek untuk mendapatkan gambar SVG, misalnya <span class="mono" data-origin2>/pengumuman/qr?size=600</span>. Tambahkan <span class="mono">&amp;download=1</span> untuk mengunduh.</p>
+<h2>Kode galat</h2><p><span class="mono">400</span> data tidak valid atau tujuan diblokir, <span class="mono">401</span> kunci tidak valid, <span class="mono">404</span> tidak ditemukan, <span class="mono">409</span> akhiran sudah dipakai, <span class="mono">429</span> terlalu banyak permintaan. Pesan ada di bidang <span class="mono">error</span>.</p>
+</div>
