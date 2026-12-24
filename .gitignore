@@ -1,0 +1,12 @@
+# paket dan hasil build
+node_modules/
+public/
+.vercel/
+
+# data uji lokal dan rahasia: jangan pernah diunggah
+.data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
