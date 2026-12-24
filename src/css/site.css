@@ -140,4 +140,4 @@ details>summary{list-style:revert}
 .grid2>*,.row>*{min-width:0}input[type=file]{max-width:100%}
 .prose .mono{overflow-wrap:anywhere}.prose .tablewrap .mono{white-space:nowrap}
 @media (max-width:960px){.side{visibility:hidden;transition:transform .2s,visibility .2s}.side.open{visibility:visible}}
-@media (max-width:420px){.row>*{flex-basis:140px}}
+@media (max-width:420px){.row>*{flex-basis:140px}.btn{white-space:normal;max-width:100%}}
