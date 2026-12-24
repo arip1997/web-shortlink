@@ -1,10 +1,10 @@
 // API JSON Ringkas.
 import { currentUser, register, login, issueSession, clearSession, publicUser, changePassword, claimAdmin, createApiKey, revokeApiKey, cacheUser, getUserById } from '../lib/auth.js';
-import { createLink, editLink, deleteLink, getLink, ownerIndex, forOwner, summary, savePage, deletePage, listPages, getPage, fileReport, listReports, setReport, deleteAccountData, applyUtm } from '../lib/links.js';
+import { createLink, createMany, editLink, deleteLink, getLink, ownerIndex, forOwner, summary, savePage, deletePage, listPages, getPage, fileReport, listReports, setReport, deleteAccountData, applyUtm } from '../lib/links.js';
 import { checkDestination, probeDestination, resetBlocklistCache } from '../lib/safety.js';
 import { getStats, compact } from '../lib/analytics.js';
 import { readJSON, putJSON, update, listAll, storeKind, STORE_MISSING_MSG } from '../lib/store.js';
-import { json, readBody, bad, HttpError, originOf, clientIp, rateLimit, checkSlug, slugKey, verifyPassword, dayKey, clamp } from '../lib/util.js';
+import { json, readBody, bad, HttpError, originOf, clientIp, rateLimit, checkSlug, slugKey, verifyPassword, dayKey, clamp, safeEqual } from '../lib/util.js';
 
 const selfHosts = (req) => [String(req.headers['x-forwarded-host'] || req.headers.host || '').split(':')[0], process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL, ...(process.env.EXTRA_HOSTS || '').split(',')].filter(Boolean);
 
@@ -34,7 +34,7 @@ function aggregate(st, keys, days) {
   return out;
 }
 
-function csvCell(v) { const s = String(v ?? ''); return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) ? `"${s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"` : s; }
+function csvCell(v) { const s = String(v ?? ''); return /[",\r\n;]/.test(s) || /^[=+\-@\t]/.test(s) ? `"${s.replace(/^([=+\-@\t])/, "'$1").replace(/"/g, '""')}"` : s; }
 
 async function route(req, res, path, user) {
   const m = req.method;
@@ -73,11 +73,14 @@ async function route(req, res, path, user) {
     // info publik singkat untuk halaman pratinjau di aplikasi
     const s = String(q.get('s') || ''); const l = s && (await getLink(s));
     if (!l || l.disabled) bad('Tautan tidak ditemukan.', 404);
-    return { slug: l.slug, url: applyUtm(l.url, l.utm), title: l.title, level: l.level, reasons: l.reasons, createdAt: l.createdAt, protected: !!l.passHash };
+    // Tautan berkata sandi: tujuan dan judulnya hanya untuk yang tahu kata sandinya.
+    if (l.passHash) return { slug: l.slug, url: null, title: null, level: l.level, reasons: [], createdAt: l.createdAt, protected: true };
+    return { slug: l.slug, url: applyUtm(l.url, l.utm), title: l.title, level: l.level, reasons: l.reasons, createdAt: l.createdAt, protected: false };
   }
   if (seg[0] === 'cron' && seg[1] === 'compact') {
     const cs = process.env.CRON_SECRET;
-    if (cs && req.headers.authorization !== `Bearer ${cs}`) bad('Tidak diizinkan.', 401);
+    if (cs && !safeEqual(String(req.headers.authorization || ''), `Bearer ${cs}`)) bad('Tidak diizinkan.', 401);
+    if (!cs && !rateLimit('cron', 4, 60e3)) bad('Terlalu banyak permintaan.', 429);
     return await compact({ force: true });
   }
 
@@ -90,14 +93,15 @@ async function route(req, res, path, user) {
   }
   if (path === 'auth/logout' && m === 'POST') { clearSession(res, req); return { ok: true }; }
   if (path === 'auth/password' && m === 'POST') {
-    const u = await changePassword(need(user), { current: body.current, next: body.next }); issueSession(res, req, u); return { ok: true };
+    need(user); if (!rateLimit('gs:' + user.id, 10, 900e3)) bad('Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.', 429);
+    const u = await changePassword(user, { current: body.current, next: body.next }); issueSession(res, req, u); return { ok: true };
   }
   if (path === 'auth/profile' && m === 'PATCH') {
     need(user);
     const u = await update(`users/${user.id}.json`, (d) => { if (body.name !== undefined) d.name = clamp(body.name, 60).trim() || d.name; if (body.prefs && typeof body.prefs === 'object') d.prefs = { ...(d.prefs || {}), ...Object.fromEntries(Object.entries(body.prefs).slice(0, 20).map(([k, v]) => [clamp(k, 30), typeof v === 'string' ? clamp(v, 100) : !!v])) }; return d; });
     cacheUser(u); return { user: publicUser(u) };
   }
-  if (path === 'auth/claim-admin' && m === 'POST') { const u = await claimAdmin(need(user), body.code); return { user: publicUser(u) }; }
+  if (path === 'auth/claim-admin' && m === 'POST') { need(user); if (!rateLimit('adm:' + user.id, 8, 900e3) || !rateLimit('adm:' + clientIp(req), 20, 900e3)) bad('Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.', 429); const u = await claimAdmin(user, body.code); return { user: publicUser(u) }; }
   if (path === 'auth/logout-all' && m === 'POST') {
     need(user); const u = await update(`users/${user.id}.json`, (d) => { d.sv = (d.sv || 0) + 1; return d; }); cacheUser(u); issueSession(res, req, u); return { ok: true };
   }
@@ -127,12 +131,8 @@ async function route(req, res, path, user) {
     if (seg[1] === 'bulk' && m === 'POST') {
       const items = Array.isArray(body.items) ? body.items.slice(0, 100) : [];
       if (!items.length) bad('Tidak ada alamat untuk diproses.');
-      const results = [];
-      for (const it of items) {
-        try { const l = await createLink(user, { url: it.url, title: it.title, slug: it.slug, tags: it.tags ?? body.tags, campaign: it.campaign ?? body.campaign, utm: body.utm }, ctx); results.push({ ok: true, input: it.url, slug: l.slug, short: `${origin}/${l.slug}`, level: l.level }); }
-        catch (e) { results.push({ ok: false, input: it.url, error: e.message }); }
-      }
-      return { results };
+      const made = await createMany(user, items.map((it) => ({ url: it?.url, title: it?.title, slug: it?.slug, tags: it?.tags ?? body.tags, campaign: it?.campaign ?? body.campaign, utm: body.utm })), ctx);
+      return { results: made.map(({ link: l, error }, i) => (l ? { ok: true, input: items[i].url, slug: l.slug, short: `${origin}/${l.slug}`, level: l.level } : { ok: false, input: items[i]?.url, error })) };
     }
     if (seg[1] === 'export.csv' && m === 'GET') {
       const [idx, st] = await Promise.all([ownerIndex(user.id), getStats(user.id)]);
@@ -254,7 +254,7 @@ async function route(req, res, path, user) {
 }
 
 export default async function handler(req, res) {
-  const url = new URL(req.url, 'http://x');
+  let url; try { url = new URL(req.url, 'http://x'); } catch { return json(res, 400, { error: 'Alamat tidak valid.' }); }
   let path = url.searchParams.get('path') || url.pathname.replace(/^\/api\/?/, '').replace(/^app\/?/, '');
   path = path.replace(/^\/+|\/+$/g, '');
   const isV1 = path.startsWith('v1/');
