@@ -37,7 +37,7 @@ p{margin:0 0 1em}.mut{color:var(--mut)}.small{font-size:.875rem}.tiny{font-size:
 .btn.ghost{background:transparent;border-color:transparent}.btn.ghost:hover{background:var(--bg2)}.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}.btn.danger:hover{background:var(--bad-soft)}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:.85rem;border-radius:10px}.btn.lg{min-height:54px;padding:14px 26px;font-size:1.05rem;border-radius:14px}.btn.block{width:100%}.btn.icon{width:40px;min-height:40px;padding:0}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.field>label,.lbl{font-weight:650;font-size:.9rem;color:var(--ink2)}.hint{font-size:.8rem;color:var(--mut)}
-.input,input[type=text],input[type=url],input[type=email],input[type=password],input[type=number],input[type=search],input[type=datetime-local],input[type=date],select,textarea{width:100%;min-height:44px;padding:10px 13px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.input,input:not([type]),input[type=text],input[type=tel],input[type=url],input[type=email],input[type=password],input[type=number],input[type=search],input[type=datetime-local],input[type=date],select,textarea{width:100%;min-height:44px;padding:10px 13px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
 textarea{min-height:96px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:3px solid color-mix(in srgb,var(--pri) 25%,transparent);outline-offset:0}
 input[type=color]{width:52px;height:44px;padding:4px;border-radius:10px;border:1px solid var(--line2);background:var(--card);cursor:pointer}
 .check{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:600;font-size:.92rem}.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--pri);flex:none}
@@ -102,7 +102,7 @@ footer.site{border-top:1px solid var(--line);padding:44px 0 28px;margin-top:20px
 .topbar .search{flex:1;max-width:460px}.topbar .search input{min-height:40px}
 .content{padding:24px;max-width:1240px;width:100%}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.ph h1{font-size:1.65rem;margin:0}
-.mbar{display:none}
+.mbar,.scrim{display:none} /* tirai laci hanya untuk layar kecil; di layar lebar ia ikut menempati kolom isi */
 @media (max-width:960px){.appshell{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;bottom:0;width:280px;z-index:60;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--sh2)}.side.open{transform:none}.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:55;display:none}.scrim.show{display:block}.mbar{display:inline-flex}.content{padding:16px}.topbar{padding:10px 14px}}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.kpi .v{font-size:1.7rem;font-weight:800;letter-spacing:-.02em}.kpi .l{font-size:.82rem;color:var(--mut);font-weight:600}
@@ -133,3 +133,11 @@ details>summary{list-style:revert}
 
 .pw-row{display:flex;gap:8px;align-items:stretch}.pw-row input{flex:1;min-width:0}.pw-row .btn{flex:none}
 .mnav.open{top:64px}
+
+/* Layar kecil: studio QR satu kolom, teks panjang turun baris, laci menu yang tertutup tidak bisa difokus */
+.qrgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start}
+@media (max-width:1100px){.qrgrid,.qrgrid .grid2{grid-template-columns:minmax(0,1fr)}}
+.grid2>*,.row>*{min-width:0}input[type=file]{max-width:100%}
+.prose .mono{overflow-wrap:anywhere}.prose .tablewrap .mono{white-space:nowrap}
+@media (max-width:960px){.side{visibility:hidden;transition:transform .2s,visibility .2s}.side.open{visibility:visible}}
+@media (max-width:420px){.row>*{flex-basis:140px}.btn{white-space:normal;max-width:100%}}

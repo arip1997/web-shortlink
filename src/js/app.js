@@ -1,5 +1,5 @@
 // Dasbor Ringkas: penentu rute berbasis hash.
-import { $, api, esc, toast, toggleTheme } from './common.js';
+import { $, api, esc, toast, toggleTheme, kunjungan } from './common.js';
 import { state, setView, navActive } from './app-core.js';
 import { homeView, linksView, linkFormView, linkDetailView } from './app-links.js';
 import { qrPage } from './app-qr.js';
@@ -15,10 +15,11 @@ $('#logout').onclick = async () => { try { await api('auth/logout', { method: 'P
 $('#gsearch').onsubmit = (e) => { e.preventDefault(); location.hash = '#/links?f=semua&q=' + encodeURIComponent($('#gq').value.trim()); };
 
 async function route() {
+  kunjungan.ke++;
   setMenu(false);
   const h = location.hash.replace(/^#/, '') || '/';
   const [p, qs] = h.split('?'); const params = new URLSearchParams(qs || '');
-  const seg = p.split('/').filter(Boolean).map(decodeURIComponent);
+  const seg = p.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
   const r = seg[0] || 'home';
   navActive({ link: 'links', new: 'links', edit: 'links', page: 'pages' }[r] || r);
   try {

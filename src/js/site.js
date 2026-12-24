@@ -60,7 +60,7 @@ if (chk) chk.addEventListener('submit', async (e) => {
   out.innerHTML = '<p class="mut">Memeriksa…</p>';
   try {
     const d = await api('resolve?s=' + encodeURIComponent(slug));
-    out.innerHTML = `<div class="alert ${d.level === 'waspada' ? 'warn' : 'ok'}"><b>Tujuan:</b> <span class="mono" style="word-break:break-all">${esc(d.url)}</span>${d.title ? `<br><b>Judul:</b> ${esc(d.title)}` : ''}${d.protected ? '<br>Dilindungi kata sandi.' : ''}${d.reasons?.length ? `<ul>${d.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<br>Lolos pemeriksaan keamanan otomatis.'}</div>`;
+    out.innerHTML = d.protected ? '<div class="alert info"><b>Tautan ini dilindungi kata sandi.</b> Tujuannya baru terlihat setelah kata sandi dimasukkan.</div>' : `<div class="alert ${d.level === 'waspada' ? 'warn' : 'ok'}"><b>Tujuan:</b> <span class="mono" style="word-break:break-all">${esc(d.url)}</span>${d.title ? `<br><b>Judul:</b> ${esc(d.title)}` : ''}${d.reasons?.length ? `<ul>${d.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<br>Lolos pemeriksaan keamanan otomatis.'}</div>`;
   } catch (err) { out.innerHTML = `<div class="alert bad">${esc(err.message)}</div>`; }
 });
 

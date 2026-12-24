@@ -1,0 +1,30 @@
+# Diperiksa otomatis setiap push dan pull request.
+name: Periksa
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  periksa:
+    runs-on: ubuntu-latest
+    env:
+      SESSION_SECRET: rahasia-khusus-uji-otomatis-000000
+      ADMIN_SETUP_CODE: kode-uji
+      LOCAL_STORE_DIR: /tmp/data-uji
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Nyalakan server lokal
+        run: |
+          npm run dev > server.log 2>&1 &
+          for i in $(seq 20); do curl -sf http://localhost:3456/api/health && break; sleep 1; done
+      - name: Uji API
+        run: node test/api.test.mjs
+      - name: Uji tampilan
+        run: node test/tampilan.test.mjs

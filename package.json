@@ -1,7 +1,7 @@
 {
   "name": "ringkas",
-  "version": "1.0.0",
-  "description": "",
+  "version": "1.0.1",
+  "description": "Ringkas: pemendek tautan, QR code, dan halaman bio untuk Vercel.",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
@@ -12,9 +12,12 @@
   "license": "ISC",
   "dependencies": {
     "@vercel/blob": "^2.9.0",
-    "@vercel/functions": "^4.0.1",
+    "@vercel/functions": "^4.0.8",
     "qrcode-generator": "^2.0.4"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "overrides": {
+    "zod": "^4.6.6"
+  }
 }

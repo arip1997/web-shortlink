@@ -41,15 +41,14 @@ function withQuery(dest, reqUrl, link) {
 
 export default async function handler(req, res) {
   try {
-    const url = new URL(req.url, 'http://x');
+    let url; try { url = new URL(req.url, 'http://x'); } catch { return notFound(res); }
     const q = url.searchParams;
     const origin = originOf(req);
-    // Cadangan bila parameter rewrite tidak ikut terbawa: baca dari path asli.
-    if (!q.get('s') && !q.get('page')) {
-      const parts = url.pathname.split('/').filter(Boolean);
-      if (parts[0] === 'p' && parts[1]) { q.set('page', parts[1]); if (parts[2] !== undefined) q.set('b', parts[2]); }
-      else if (parts[0] && parts[0] !== 'api') { q.set('s', parts[0]); if (parts[1] === 'qr') q.set('mode', 'qr'); }
-    }
+    // Path asli didahulukan, supaya ?page=... atau ?s=... milik pengunjung tidak mengubah tautan yang dibuka.
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'p' && parts[1]) { q.delete('s'); q.set('page', parts[1]); if (parts[2] !== undefined) q.set('b', parts[2]); else q.delete('b'); }
+    else if (parts[0] && parts[0] !== 'api') { q.delete('page'); q.set('s', parts[0]); if (parts[1] === 'qr') q.set('mode', 'qr'); }
+    else if (q.get('s') && q.get('page')) q.delete('page');
 
     // ---- Halaman bio ----
     if (q.get('page')) {

@@ -15,8 +15,9 @@ function staticFile(p) {
 }
 const PORT = Number(process.env.PORT || 3456);
 http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://localhost');
-  const p = decodeURIComponent(u.pathname);
+  let u, p;
+  try { u = new URL(req.url, 'http://localhost'); p = decodeURIComponent(u.pathname); }
+  catch { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Alamat tidak valid.'); }
   if (p.startsWith('/api/')) { u.searchParams.set('path', p.slice(5)); req.url = '/api/app?' + u.searchParams; return app(req, res); }
   const f = p === '/' ? path.join(pub, 'index.html') : staticFile(p);
   if (f) { res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); return fs.createReadStream(f).pipe(res); }

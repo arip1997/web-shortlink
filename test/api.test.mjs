@@ -128,6 +128,21 @@ r = await req('/api/shorten', { method: 'POST', jar: false, body: { url: 'https:
 r = await req('/api/shorten', { method: 'POST', jar: false, body: { url: 'https://example.com/anon', slug: 'nggak-boleh' } }); ok('anonim tanpa akhiran khusus', r.s === 200 && r.d.link.slug !== 'nggak-boleh', r);
 r = await req('/api/links', { jar: false }); ok('daftar tautan butuh masuk', r.s === 401, r.s);
 
+// kebocoran, cookie rusak, parameter pengunjung, batas tebak, dan massal
+r = await req('/api/links', { method: 'POST', body: { url: 'https://example.com/rahasia-sekali', password: 'kunci-uji', title: 'Judul rahasia' } }); const sPw = r.d.link?.slug;
+r = await req('/api/resolve?s=' + sPw, { jar: false }); ok('info publik tautan berkata sandi tidak membuka tujuan', r.s === 200 && r.d.protected === true && !JSON.stringify(r.d).includes('rahasia'), r.d);
+r = await req('/api/me', { jar: false, headers: { cookie: 'lain=%E0%A4%A; rk_s=%' } }); ok('cookie rusak tidak membuat galat server', r.s === 200, r.s);
+r = await req('/' + sPw, { jar: false, headers: { cookie: 'lain=%' } }); ok('cookie rusak: tautan tetap terbuka', r.s === 200, r.s);
+r = await req('/api/links', { method: 'POST', body: { url: 'https://example.com/param' } }); const sPar = r.d.link?.slug;
+r = await req('/' + sPar + '?page=2&s=lain', { jar: false }); ok('parameter page/s dari pengunjung tidak mengganggu pengalihan', r.s === 302 && String(r.h.get('location')).startsWith('https://example.com/param'), [r.s, r.h.get('location')]);
+r = await req('//', { jar: false }); ok('alamat aneh tidak membuat galat server', r.s < 500, r.s);
+{ const it = Array.from({ length: 100 }, (_, i) => ({ url: 'https://example.com/banyak/' + i, slug: i === 41 || i === 42 ? 'kembar-' + uniq : '' }));
+  r = await req('/api/links/bulk', { method: 'POST', body: { items: it, tags: 'seratus' } });
+  ok('massal 100: urutan hasil tetap', r.s === 200 && r.d.results.length === 100 && r.d.results.every((x, i) => x.input === it[i].url), r.s);
+  ok('massal 100: akhiran kembar hanya diterima sekali', r.d.results?.filter((x) => !x.ok).length === 1, r.d.results?.filter((x) => !x.ok));
+  r = await req('/api/links'); ok('massal 100: semuanya masuk daftar', r.d.links?.filter((l) => (l.tags || []).includes('seratus')).length === 99, r.d.links?.length); }
+{ let akhir; for (let i = 0; i < 12; i++) akhir = (await req('/api/auth/claim-admin', { method: 'POST', body: { code: 'tebak-' + i } })).s; ok('tebakan kode admin dibatasi', akhir === 429, akhir); }
+
 // hapus & keluar
 r = await req('/api/links/' + rn, { method: 'DELETE' }); ok('hapus tautan', r.s === 200, r);
 r = await req('/' + rn, { jar: false }); ok('tautan terhapus 404', r.s === 404, r.s);
