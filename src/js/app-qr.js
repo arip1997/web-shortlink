@@ -56,7 +56,7 @@ ${onSave ? '<button class="btn block" id="qs-save" style="margin-top:8px">Simpan
 <div class="field"><span class="lbl">Bentuk titik</span>${seg('dots', o.dots, [['square', 'Kotak'], ['rounded', 'Membulat'], ['dots', 'Bulat']])}</div>
 <div class="field"><span class="lbl">Bentuk sudut</span>${seg('corners', o.corners, [['square', 'Kotak'], ['rounded', 'Membulat'], ['dot', 'Lingkaran']])}</div>
 <div class="field"><span class="lbl">Bingkai</span>${seg('frame', o.frame, [['none', 'Tanpa'], ['bottom', 'Label bawah'], ['rounded', 'Label membulat']])}${o.frame !== 'none' ? `<input type="text" id="qs-ft" maxlength="30" value="${esc(o.frameText)}" style="margin-top:8px" aria-label="Teks bingkai">` : ''}</div>
-<div class="field"><span class="lbl">Logo di tengah</span><div class="row" style="align-items:center"><input type="file" id="qs-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="flex:1 1 180px">${o.logo ? '<button type="button" class="btn sm" id="qs-nologo" style="flex:0 1 auto">Hapus logo</button>' : ''}</div>${o.logo ? `<label class="small" for="qs-ls" style="margin-top:6px">Ukuran logo</label><input type="range" id="qs-ls" min="0.12" max="0.3" step="0.01" value="${o.logoSize}">` : '<span class="hint">Koreksi galat otomatis dinaikkan ke tingkat tertinggi agar tetap terbaca.</span>'}</div>
+<div class="field"><span class="lbl">Logo di tengah</span><div class="row" style="align-items:center"><input type="file" id="qs-logo" aria-label="Pilih gambar logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="flex:1 1 180px">${o.logo ? '<button type="button" class="btn sm" id="qs-nologo" style="flex:0 1 auto">Hapus logo</button>' : ''}</div>${o.logo ? `<label class="small" for="qs-ls" style="margin-top:6px">Ukuran logo</label><input type="range" id="qs-ls" min="0.12" max="0.3" step="0.01" value="${o.logoSize}">` : '<span class="hint">Koreksi galat otomatis dinaikkan ke tingkat tertinggi agar tetap terbaca.</span>'}</div>
 <div class="field"><label for="qs-ec">Koreksi galat</label><select id="qs-ec" ${o.logo ? 'disabled' : ''}><option value="L">Rendah (7%)</option><option value="M">Sedang (15%)</option><option value="Q">Tinggi (25%)</option><option value="H">Maksimal (30%)</option></select></div>
 </div></div>`;
     $('#qs-ec', el).value = o.logo ? 'H' : o.ec;
@@ -89,7 +89,7 @@ function clean(o) { const r = { ...o }; if (!r.logo) delete r.logo; if (!r.eye) 
 
 // ---------- Halaman QR code statis ----------
 const TYPES = [['url', 'Situs web'], ['text', 'Teks'], ['wifi', 'Wi‑Fi'], ['wa', 'WhatsApp'], ['email', 'Email'], ['tel', 'Telepon'], ['sms', 'SMS'], ['vcard', 'Kartu kontak']];
-const wifiEsc = (s) => String(s).replace(/([\;,:"])/g, '\\$1');
+const wifiEsc = (s) => String(s).replace(/([\\;,:"])/g, '\\$1');
 function fieldsFor(t) {
   const f = (id, label, type = 'text', ph = '', extra = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" placeholder="${ph}" ${extra}></div>`;
   switch (t) {
@@ -123,7 +123,7 @@ export function qrPage() {
   let type = 'url';
   setView(`<div class="ph"><div><h1>QR code</h1><p class="mut" style="margin:4px 0 0">Buat QR code untuk situs, Wi‑Fi, WhatsApp, kartu kontak dan lainnya. Semuanya dibuat langsung di perangkat Anda.</p></div></div>
 <div class="tabs" role="tablist" id="qtypes">${TYPES.map(([k, t]) => `<button role="tab" data-t="${k}" class="${k === type ? 'on' : ''}">${t}</button>`).join('')}</div>
-<div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start"><div class="card"><h3 style="margin-top:0">Isi QR</h3><form id="qform"></form></div><div class="card" id="qstudio"></div></div>`, 'QR code');
+<div class="grid2 qrgrid"><div class="card"><h3 style="margin-top:0">Isi QR</h3><form id="qform"></form></div><div class="card" id="qstudio"></div></div>`, 'QR code');
   const st = mountStudio($('#qstudio'), { getText: () => textFor(type), fileName: 'qr-ringkas' });
   const setType = (t) => { type = t; $$('#qtypes button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('#qform').innerHTML = fieldsFor(t); st.refresh(); };
   $$('#qtypes button').forEach((b) => b.onclick = () => setType(b.dataset.t));

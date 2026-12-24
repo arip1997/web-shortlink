@@ -2,13 +2,19 @@
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Nomor kunjungan halaman dasbor. Data yang baru tiba setelah pengguna pindah halaman dibuang, supaya halaman lama
+// tidak menimpa halaman yang sedang dibuka saat jaringan lambat.
+export const kunjungan = { ke: 0 };
+const usang = (method, path, n) => method === 'GET' && path !== 'me' && n !== kunjungan.ke;
 export async function api(path, { method = 'GET', body, raw } = {}) {
   const opt = { method, headers: { 'x-rk': '1' }, credentials: 'same-origin' };
   if (body !== undefined) { opt.headers['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const n = kunjungan.ke; const buang = () => new Promise(() => {});
   let r;
-  try { r = await fetch('/api/' + path, opt); } catch { throw new Error('Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.'); }
+  try { r = await fetch('/api/' + path, opt); } catch { if (usang(method, path, n)) return buang(); throw new Error('Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.'); }
   if (raw) return r;
   let d = null; try { d = await r.json(); } catch {}
+  if (usang(method, path, n)) return buang();
   if (!r.ok) { const e = new Error(d?.error || `Gagal (${r.status}).`); e.status = r.status; throw e; }
   return d;
 }
