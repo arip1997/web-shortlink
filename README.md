@@ -40,8 +40,12 @@ SESSION_SECRET=rahasia-lokal-yang-panjang ADMIN_SETUP_CODE=kode-lokal npm run de
 
 Buka http://localhost:3456. Tanpa `BLOB_READ_WRITE_TOKEN`, data disimpan di folder `.data/`.
 
-Uji otomatis (77 pemeriksaan API) bisa dijalankan saat server hidup:
+Uji otomatis bisa dijalankan saat server hidup (86 pemeriksaan API, lalu 160 tampilan di empat ukuran layar):
 
 ```
 BASE=http://localhost:3456 ADMIN_SETUP_CODE=kode-lokal node test/api.test.mjs
+npm i --no-save playwright && npx playwright install chromium
+BASE=http://localhost:3456 node test/tampilan.test.mjs
 ```
+
+Perubahan tiap versi ada di [CHANGELOG.md](CHANGELOG.md).
